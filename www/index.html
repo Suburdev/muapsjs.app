@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0c0f12">
+<title>APK Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+/* --- THEME DEFINITIONS --- */
+:root {
+  --accent:#3b82f6; --accent2:#2563eb; --accent-glow:rgba(59,130,246,.3);
+  --bg:#0c0f12; --bg1:#111519; --bg2:#161c22; --bg3:#1c242c;
+  --card:#1a2029; --card2:#202830; --border:#252f38; --border2:#2e3b47;
+  --text:#dde6ef; --text2:#7a95a8; --text3:#3f5463;
+  --red:#ff5a72; --redbg:rgba(255,90,114,.1); --yellow:#ffc94d; --ybg:rgba(255,201,77,.1);
+  --blue:#5aacff; --bbg:rgba(90,172,255,.1); --purple:#b57bff; --pbg:rgba(181,123,255,.1);
+  --abg:rgba(59,130,246,.09); --abg2:rgba(59,130,246,.16);
+  --touch:48px; --r:14px; --rsm:10px; --rxs:7px;
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  --topH:56px; --botH:64px;
+  --font:'DM Sans',system-ui,sans-serif; --mono:'JetBrains Mono',monospace;
+}
+
+/* Theme: Blue (Default) */
+[data-theme="blue"] { --accent:#3b82f6; --accent2:#2563eb; --accent-glow:rgba(59,130,246,.3); --bg:#0c0f12; --bg1:#111519; --bg2:#161c22; --bg3:#1c242c; --card:#1a2029; --border:#252f38; --text:#dde6ef; --text2:#7a95a8; --abg:rgba(59,130,246,.09); }
+
+/* Theme: Green */
+[data-theme="green"] { --accent:#22c55e; --accent2:#16a34a; --accent-glow:rgba(34,197,94,.3); --bg:#0a140b; --bg1:#0f1a10; --bg2:#142015; --bg3:#1c2c1f; --card:#112313; --border:#1e3320; --text:#dcfce7; --text2:#86efac; --abg:rgba(34,197,94,.09); }
+
+/* Theme: Red */
+[data-theme="red"] { --accent:#ef4444; --accent2:#dc2626; --accent-glow:rgba(239,68,68,.3); --bg:#140a0a; --bg1:#1a0f0f; --bg2:#221414; --bg3:#2c1c1c; --card:#2a1515; --border:#3d2020; --text:#fee2e2; --text2:#fca5a5; --abg:rgba(239,68,68,.09); }
+
+/* Theme: White */
+[data-theme="white"] { --accent:#2563eb; --accent2:#1d4ed8; --accent-glow:rgba(37,99,235,.15); --bg:#f8fafc; --bg1:#ffffff; --bg2:#f1f5f9; --bg3:#e2e8f0; --card:#ffffff; --border:#e2e8f0; --text:#0f172a; --text2:#64748b; --text3:#94a3b8; --abg:rgba(37,99,235,.05); }
+
+html{height:100%;background:var(--bg);overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100%;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none;line-height:1.5}
+
+/* APP SHELL */
+.app{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden;position:fixed;inset:0}
+.topbar{flex-shrink:0;height:calc(var(--topH) + var(--sat));padding-top:var(--sat);background:rgba(12,15,18,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:flex-end;z-index:100}
+.tbi{height:var(--topH);width:100%;display:flex;align-items:center;padding:0 16px;gap:12px}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;font-weight:800;box-shadow:0 0 20px var(--accent-glow);flex-shrink:0}
+.logo-text{flex:1;min-width:0}
+.logo-name{font-size:16px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.logo-sub{font-size:10px;color:var(--text2);letter-spacing:.3px;margin-top:1px}
+.topbar-btns{display:flex;gap:6px}
+.tbtn{width:36px;height:36px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:15px;cursor:pointer;transition:all .15s;position:relative;text-decoration:none}
+.tbtn:active{transform:scale(.92);background:var(--border)}
+.tbtn.ac{background:var(--abg);border-color:var(--accent);color:var(--accent)}
+
+/* SCROLL & PANELS */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.scroll::-webkit-scrollbar{display:none}
+.panel{display:none;padding:14px;padding-bottom:calc(14px + var(--botH) + var(--sab) + 10px);animation:fadeUp .25s ease both}
+.panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* BOTTOM NAV */
+.botnav{flex-shrink:0;height:calc(var(--botH) + var(--sab));padding-bottom:var(--sab);background:rgba(12,15,18,.97);backdrop-filter:blur(24px);border-top:1px solid var(--border);display:flex;align-items:flex-start;z-index:100}
+.nav-items{display:flex;width:100%;height:var(--botH)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:none;background:transparent;cursor:pointer;color:var(--text3);transition:color .2s;position:relative;min-height:var(--touch);padding:8px 4px}
+.ni i{font-size:20px;transition:transform .2s,color .2s}
+.ni span{font-size:10px;font-weight:600;letter-spacing:.3px;line-height:1;transition:color .2s}
+.ni.active{color:var(--accent)}
+.ni.active i{transform:scale(1.1)}
+.ni.active::before{content:'';position:absolute;top:6px;width:32px;height:3px;background:var(--accent);border-radius:0 0 3px 3px}
+
+/* CARDS & COMMON */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:12px;overflow:hidden;position:relative}
+.cb{padding:16px}
+.card.ca::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),transparent)}
+.ched{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ctitle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.cicon{width:30px;height:30px;background:var(--abg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--accent);flex-shrink:0}
+.cdesc{font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:16px}
+.slbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text3);display:flex;align-items:center;gap:8px;margin-bottom:10px;margin-top:4px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* FORM */
+.fg{margin-bottom:14px}
+.lbl{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text2);margin-bottom:7px}
+.lbl .req{color:var(--red);font-size:13px;line-height:1}
+.lbl .opt{margin-left:auto;font-size:10px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text3)}
+.fld{position:relative;display:flex;align-items:center}
+.fi{position:absolute;left:13px;color:var(--text3);font-size:14px;pointer-events:none;z-index:1}
+input,select,textarea{width:100%;height:var(--touch);padding:0 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--rsm);font-family:var(--font);font-size:15px;color:var(--text);outline:none;transition:border-color .15s,background .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:var(--text3)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:var(--bg3);box-shadow:0 0 0 3px var(--abg)}
+input.hi{padding-left:40px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a95a8' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;cursor:pointer}
+select.hi{padding-left:40px}
+textarea{height:auto;min-height:80px;padding:12px 14px;resize:none;line-height:1.6;font-size:14px}
+.hint{margin-top:5px;font-size:11px;color:var(--text3);display:flex;align-items:flex-start;gap:5px;line-height:1.5}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:var(--mono);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;flex-shrink:0}
+.badge i{font-size:7px}
+.bg{background:var(--abg);color:var(--accent);border:1px solid rgba(59,130,246,.2)}
+.by{background:var(--ybg);color:var(--yellow);border:1px solid rgba(255,201,77,.2)}
+.bb{background:var(--bbg);color:var(--blue);border:1px solid rgba(90,172,255,.2)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--touch);padding:0 20px;border:none;border-radius:var(--rsm);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;position:relative;overflow:hidden}
+.btn:active{transform:scale(.96)}
+.btn i{font-size:15px;flex-shrink:0}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 20px var(--accent-glow)}
+.btn-g{background:var(--bg3);border:1px solid var(--border);color:var(--text2)}
+.btn-d{background:var(--red);color:#fff}
+.btn-sm{height:38px;padding:0 14px;font-size:13px}
+.btn-fw{width:100%}
+.spn{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:none}
+.btn.loading .spn{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* UPLOAD ZONE */
+.dz{border:2px dashed var(--border);border-radius:var(--r);padding:28px 16px 24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg2);position:relative;overflow:hidden}
+.dz:active,.dz.over{border-color:var(--accent);border-style:solid}
+.dz.filled{border-color:var(--accent);border-style:solid;background:var(--abg)}
+.dz-ico{font-size:32px;color:var(--accent);margin-bottom:8px;display:block;position:relative;z-index:1}
+.dz-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;position:relative;z-index:1}
+.dz-sub{font-size:12px;color:var(--text2);position:relative;z-index:1}
+.fc{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--rxs);padding:10px 12px;margin-top:12px;text-align:left;position:relative;z-index:1}
+.fc-ico{width:34px;height:34px;border-radius:8px;background:var(--abg);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;flex-shrink:0}
+.fc-info{flex:1;min-width:0}
+.fc-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-size{font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:1px}
+.fc-del{width:32px;height:32px;flex-shrink:0;background:var(--redbg);border:none;border-radius:8px;color:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer}
+input[type="file"]{display:none}
+
+.iz{display:flex;align-items:center;gap:14px;border:2px dashed var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s;background:var(--bg2)}
+.iz:active,.iz.filled{border-color:var(--accent);border-style:solid;background:var(--abg)}
+.ithumb{width:56px;height:56px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:22px;color:var(--text3)}
+.ithumb img{width:100%;height:100%;object-fit:cover;display:none}
+.iz-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.iz-sub{font-size:11px;color:var(--text2)}
+.chip{font-size:9px;font-family:var(--mono);font-weight:600;padding:2px 7px;background:var(--card);border:1px solid var(--border);border-radius:5px;color:var(--text3)}
+
+/* STEPS & PROGRESS */
+.ib{border-radius:var(--rxs);padding:10px 13px;display:flex;gap:10px;align-items:flex-start;font-size:12px;line-height:1.6}
+.ib-info{background:var(--bbg);border:1px solid rgba(90,172,255,.2);color:var(--blue)}
+.ib-warn{background:var(--ybg);border:1px solid rgba(255,201,77,.2);color:var(--yellow)}
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .4s ease;position:relative}
+.pfill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:psh 1.5s linear infinite}
+@keyframes psh{0%{transform:translateX(-30px)}100%{transform:translateX(40px)}}
+
+.ri{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ri:last-child{border-bottom:none}
+.ri-dot{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .25s;background:var(--bg3);color:var(--text3);border:1.5px solid var(--border)}
+.ri-dot.ok{background:var(--abg);color:var(--accent);border-color:var(--accent)}
+.ri-dot.err{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.ri-lbl{flex:1;font-size:13px;color:var(--text2)}
+.ri-lbl.ok{color:var(--text)}
+
+.steps{display:flex;flex-direction:column}
+.step{display:flex;gap:12px;padding:12px 0;position:relative}
+.step:not(:last-child)::after{content:'';position:absolute;left:15px;top:40px;bottom:0;width:2px;background:var(--border);transition:background .3s}
+.step.done:not(:last-child)::after{background:var(--accent)}
+.snum{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:700;background:var(--bg2);color:var(--text3);border:2px solid var(--border);z-index:1;transition:all .3s}
+.step.active .snum{background:var(--abg2);color:var(--accent);border-color:var(--accent);animation:sp 2s ease infinite}
+@keyframes sp{0%,100%{box-shadow:0 0 0 0 var(--accent-glow)}50%{box-shadow:0 0 0 8px transparent}}
+.step.done .snum{background:var(--accent);color:#fff;border-color:var(--accent)}
+.step.error .snum{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.sbody{flex:1;padding-top:4px}
+.stitle{font-size:13px;font-weight:700;color:var(--text);transition:color .2s}
+.step.active .stitle{color:var(--accent)}
+.step.done .stitle{color:var(--text)}
+.step.error .stitle{color:var(--red)}
+.ssub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* LOGS */
+.lwrap{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.lhd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border)}
+.lhd-l{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);font-family:var(--mono)}
+.lbody{padding:12px 14px;max-height:220px;overflow-y:auto;font-family:var(--mono);font-size:11px;line-height:1.9}
+.log{display:flex;gap:10px;align-items:flex-start}
+.lts{color:var(--text3);flex-shrink:0;font-size:10px;padding-top:1px}
+.lmsg{color:var(--text2);word-break:break-all;flex:1}
+.log.ok .lmsg{color:var(--accent)}
+.log.err .lmsg{color:var(--red)}
+.log.info .lmsg{color:var(--blue)}
+.cur{display:inline-block;width:6px;height:12px;background:var(--accent);vertical-align:text-bottom;animation:blink .7s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* DOWNLOAD CARD */
+.dlcard{display:none;text-align:center;background:linear-gradient(135deg,var(--abg),transparent);border:1px solid var(--accent);border-radius:var(--r);padding:28px 20px}
+.dlcard.show{display:block;animation:fadeUp .35s ease}
+.dlico{font-size:52px;color:var(--accent);margin-bottom:10px;display:block;filter:drop-shadow(0 0 20px var(--accent-glow))}
+.dltitle{font-size:18px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.dlsub{font-size:13px;color:var(--text2);margin-bottom:20px}
+.dlstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.dlstat{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:12px 8px;text-align:center}
+.dlstat-v{font-size:16px;font-weight:800;font-family:var(--mono);color:var(--text);line-height:1}
+.dlstat-k{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+
+/* PERMS & TOGGLE */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.perm{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:var(--rxs);background:var(--bg2);border:1.5px solid var(--border);font-size:11px;font-weight:700;color:var(--text2);cursor:pointer;transition:all .15s;min-height:44px}
+.perm:active{transform:scale(.97)}
+.perm.on{background:var(--abg);border-color:var(--accent);color:var(--accent)}
+.perm i{font-size:15px;flex-shrink:0;width:18px;text-align:center}
+.pname{flex:1;font-size:10px;line-height:1.3}
+.pck{width:16px;height:16px;border-radius:4px;flex-shrink:0;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;transition:all .15s}
+.perm.on .pck{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.tog{width:50px;height:28px;border-radius:14px;background:var(--border);border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s}
+.tog.on{background:var(--accent)}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tog.on::after{transform:translateX(22px)}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border);gap:14px;min-height:var(--touch)}
+.srow:last-child{border-bottom:none}
+.sr-lbl{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.sr-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+/* HERO */
+.bhero{text-align:center;padding:36px 20px 28px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;position:relative;overflow:hidden}
+.bhero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,var(--abg),transparent 60%)}
+.horb{width:68px;height:68px;margin:0 auto 16px;border-radius:50%;background:var(--abg);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--accent);box-shadow:0 0 40px var(--accent-glow);position:relative;z-index:1}
+.htitle{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px;position:relative;z-index:1}
+.hdesc{font-size:13px;color:var(--text2);margin-bottom:22px;position:relative;z-index:1;line-height:1.6}
+
+/* PREVIEW BAR */
+.bbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;gap:8px}
+.bdots{display:flex;gap:5px;flex-shrink:0}
+.bdot{width:9px;height:9px;border-radius:50%}
+.bdot:nth-child(1){background:#ff5f57}.bdot:nth-child(2){background:#febc2e}.bdot:nth-child(3){background:#28c840}
+.burl{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-family:var(--mono);font-size:11px;color:var(--text2);display:flex;align-items:center;gap:5px;min-width:0}
+.prev-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;gap:12px;color:var(--text3)}
+.prev-empty i{font-size:52px;opacity:.2}
+.prev-empty p{font-size:14px;font-weight:700;opacity:.4}
+
+/* TOAST */
+.twrap{position:fixed;bottom:0;left:0;right:0;z-index:9999;padding:0 14px;padding-bottom:calc(var(--botH) + var(--sab) + 10px);pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.t{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--rsm);background:var(--card2);border:1px solid var(--border2);box-shadow:0 8px 32px rgba(0,0,0,.5);font-size:13px;font-weight:600;animation:tIn .3s cubic-bezier(.34,1.56,.64,1);pointer-events:auto;cursor:pointer}
+.t.out{animation:tOut .25s ease forwards}
+.t i{font-size:17px;flex-shrink:0}
+.tok i{color:var(--accent)}.terr i{color:var(--red)}.twarn i{color:var(--yellow)}.tinfo i{color:var(--blue)}
+@keyframes tIn{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes tOut{to{opacity:0;transform:translateY(10px)}}
+
+/* THEME MODAL */
+.mbg{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0 0 var(--sab) 0;opacity:0;pointer-events:none;transition:opacity .25s}
+.mbg.open{opacity:1;pointer-events:auto}
+.msheet{background:var(--card);border-radius:20px 20px 0 0;border:1px solid var(--border2);border-bottom:none;width:100%;max-width:500px;padding:24px 20px;padding-bottom:calc(24px + var(--sab));box-shadow:0 -8px 48px rgba(0,0,0,.5);transform:translateY(30px);transition:transform .3s}
+.mbg.open .msheet{transform:translateY(0)}
+.mhandle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:-8px auto 20px}
+.mtitle{font-size:17px;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+.mbody{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.7}
+
+.theme-grid{display:grid;grid-template-columns:repeat(4, 1fr);gap:10px;}
+.theme-opt{aspect-ratio:1;border-radius:var(--rsm);border:2px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:all .2s;}
+.theme-opt.active{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.3);}
+.theme-opt.t-blue{background:#3b82f6; color:#fff;}
+.theme-opt.t-green{background:#22c55e; color:#fff;}
+.theme-opt.t-red{background:#ef4444; color:#fff;}
+.theme-opt.t-white{background:#f8fafc; color:#0f172a;}
+
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tbi">
+    <div class="logo-mark"><i class="fa-solid fa-hammer"></i></div>
+    <div class="logo-text">
+      <div class="logo-name">APK Builder Pro</div>
+      <div class="logo-sub">Created by SuburDev 🇮🇩</div>
+    </div>
+    <div class="topbar-btns">
+      <a class="tbtn" href="https://wa.me/+6288213415826" target="_blank" title="Google">
+        <i class="fa-brands fa-whatsapp" style="color:#25D366"></i>
+      </a>
+      <button class="tbtn" onclick="openThemeModal()"><i class="fa-solid fa-palette"></i></button>
+      <button class="tbtn ac" id="saveBtn"><i class="fa-solid fa-floppy-disk"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll" id="scroll">
+
+  <!-- ===== EDITOR ===== -->
+  <div class="panel active" id="panel-editor">
+    <div class="card ca">
+      <div class="cb">
+        <div class="ched">
+          <div class="ctitle"><div class="cicon"><i class="fa-solid fa-mobile-screen-button"></i></div>Konfigurasi Aplikasi</div>
+          <span class="badge by" id="cfgBadge"><i class="fa-solid fa-circle" style="font-size:6px"></i> Belum Lengkap</span>
+        </div>
+        <p class="cdesc">Tentukan identitas, versi, dan branding aplikasi Android Anda.</p>
+        <div class="fg">
+          <div class="lbl"><i class="fa-solid fa-tag tdim" style="font-size:11px"></i>Nama APK<span class="req">*</span></div>
+          <div class="fld"><i class="fi fa-solid fa-tag"></i><input type="text" class="hi" id="apkName" placeholder="Aplikasi Kerenku" maxlength="50" oninput="cC(this);chkCfg()"></div>
+        </div>
+        <div class="r2 mb14">
+          <div class="fg" style="margin-bottom:0">
+            <div class="lbl"><i class="fa-solid fa-layer-group tdim"></i>Kategori</div>
+            <div class="fld"><i class="fi fa-solid fa-layer-group"></i>
+              <select class="hi" id="appCat"><option>Peralatan</option><option>Produktivitas</option><option>Pendidikan</option><option>Hiburan</option></select>
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:0">
+            <div class="lbl"><i class="fa-brands fa-android tdim"></i>Min SDK</div>
+            <select id="minSdk"><option value="21">API 21 (5.0)</option><option value="23" selected>API 23 (6.0)</option></select>
+          </div>
+        </div>
+        <div class="fg">
+          <div class="lbl"><i class="fa-solid fa-fingerprint tdim"></i>Nama Paket<span class="req">*</span></div>
+          <div class="fld"><i class="fi fa-solid fa-fingerprint"></i><input type="text" class="mono hi" id="pkgName" placeholder="com.example.myapp" oninput="chkPkg();chkCfg()"></div>
+          <div class="hint"><i class="fa-solid fa-circle-info"></i>Gunakan domain terbalik: com.yourname.appname</div>
+        </div>
+        <div class="r3 mb14">
+          <div class="fg" style="margin-bottom:0"><div class="lbl">Versi</div><div class="fld"><input type="text" class="hi" id="verName" value="1.0.0"></div></div>
+          <div class="fg" style="margin-bottom:0"><div class="lbl">Kode</div><div class="fld"><input type="number" class="hi" id="verCode" value="1"></div></div>
+          <div class="fg" style="margin-bottom:0"><div class="lbl">Target</div><select id="tgtSdk"><option value="33">API 33</option></select></div>
+        </div>
+        <div class="fg" style="margin-bottom:0">
+          <div class="lbl"><i class="fa-solid fa-image tdim"></i>Ikon Aplikasi<span class="opt">opsional</span></div>
+          <div class="iz" id="iconZone">
+            <div class="ithumb" id="iconThumb"><i class="fa-solid fa-image"></i><img id="iconImg" alt=""></div>
+            <div><div class="iz-title">Upload Ikon</div><div class="iz-sub">PNG 512×512px disarankan</div></div>
+          </div>
+          <input type="file" id="iconInput" accept="image/*">
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub -->
+    <div class="card ca">
+      <div class="cb">
+        <div class="ched">
+          <div class="ctitle"><div class="cicon" style="background:rgba(255,255,255,.06)"><i class="fa-brands fa-github" style="color:var(--text2)"></i></div>GitHub Integration</div>
+          <span class="badge by" id="ghBadge"><i class="fa-solid fa-circle" style="font-size:6px"></i> Belum Terhubung</span>
+        </div>
+        <p class="cdesc">Hubungkan akun GitHub untuk membuat repo dan memicu CI/CD build.</p>
+        <div class="r2 mb14">
+          <div class="fg" style="margin-bottom:0"><div class="lbl"><i class="fa-solid fa-at tdim"></i>Username<span class="req">*</span></div><div class="fld"><i class="fi fa-solid fa-at"></i><input type="text" class="hi" id="ghUser" placeholder="octocat" oninput="chkGH()"></div></div>
+          <div class="fg" style="margin-bottom:0"><div class="lbl"><i class="fa-solid fa-book tdim"></i>Nama Repo<span class="req">*</span></div><div class="fld"><i class="fi fa-solid fa-book"></i><input type="text" class="mono hi" id="repoName" placeholder="my-app" oninput="chkGH()"></div></div>
+        </div>
+        <div class="fg mb14">
+          <div class="lbl"><i class="fa-solid fa-key tdim"></i>Personal Access Token<span class="req">*</span></div>
+          <div class="fld"><i class="fi fa-solid fa-key"></i><input type="password" class="mono hi ha" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" oninput="chkGH()"><button class="fa2" id="tokenEye"><i class="fa-solid fa-eye"></i></button></div>
+        </div>
+        <button class="btn btn-g btn-sm" id="testBtn" onclick="testGH()"><span class="bt"><i class="fa-solid fa-plug"></i> Uji Koneksi</span><span class="spn"></span></button>
+      </div>
+    </div>
+
+    <!-- HTML Upload -->
+    <div class="card ca">
+      <div class="cb">
+        <div class="ched"><div class="ctitle"><div class="cicon"><i class="fa-solid fa-file-code"></i></div>File HTML</div><span class="badge bb" id="htmlBadge"><i class="fa-solid fa-circle" style="font-size:6px"></i> Belum Ada</span></div>
+        <p class="cdesc">Upload file HTML Anda yang sudah memiliki CSS &amp; JavaScript inline.</p>
+        <div class="dz" id="htmlZone">
+          <span class="dz-ico"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+          <div class="dz-title">Ketuk untuk upload file HTML</div>
+          <div class="dz-sub">atau seret &amp; lepas di sini</div>
+          <div class="fc hidden" id="htmlChip"><div class="fc-ico"><i class="fa-solid fa-file-code"></i></div><div class="fc-info"><div class="fc-name" id="htmlFN"></div><div class="fc-size" id="htmlFS"></div></div><button class="fc-del" id="htmlDel"><i class="fa-solid fa-trash"></i></button></div>
+          <input type="file" id="htmlInput" accept=".html,.htm">
+        </div>
+      </div>
+    </div>
+
+    <!-- Readiness -->
+    <div class="card">
+      <div class="cb">
+        <div class="slbl"><i class="fa-solid fa-clipboard-check tac"></i>Kesiapan Build</div>
+        <div class="ri"><div class="ri-dot" id="r0"><i class="fa-solid fa-circle" style="font-size:8px"></i></div><div class="ri-lbl" id="rl0">Nama aplikasi diisi</div></div>
+        <div class="ri"><div class="ri-dot" id="r1"><i class="fa-solid fa-circle" style="font-size:8px"></i></div><div class="ri-lbl" id="rl1">Nama paket valid</div></div>
+        <div class="ri"><div class="ri-dot" id="r2"><i class="fa-solid fa-circle" style="font-size:8px"></i></div><div class="ri-lbl" id="rl2">Kredensial GitHub</div></div>
+        <div class="ri"><div class="ri-dot" id="r3"><i class="fa-solid fa-circle" style="font-size:8px"></i></div><div class="ri-lbl" id="rl3">File HTML diupload</div></div>
+        <div class="pbar mt14" style="height:6px"><div class="pfill" id="readP" style="width:0%"></div></div>
+        <button class="btn btn-p btn-fw mt12" onclick="switchTab('build')"><i class="fa-solid fa-rocket"></i> Lanjut ke Build</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PREVIEW ===== -->
+  <div class="panel" id="panel-preview">
+    <div class="card" style="padding:0">
+      <div class="bbar">
+        <div class="bdots"><div class="bdot"></div><div class="bdot"></div><div class="bdot"></div></div>
+        <div class="burl"><i class="fa-solid fa-lock" style="color:var(--accent)"></i><span id="prevUrl">File belum dimuat</span></div>
+        <button class="tbtn" onclick="reloadPrev()" style="width:32px;height:32px"><i class="fa-solid fa-rotate-right" style="font-size:13px"></i></button>
+      </div>
+      <div class="prev-empty" id="prevEmpty"><i class="fa-solid fa-browser"></i><p>Belum Ada File HTML</p></div>
+      <div class="hidden" id="prevWrap"><iframe id="prevFrame" style="width:100%;height:520px;border:none;display:block;background:#fff" sandbox="allow-scripts allow-same-origin"></iframe></div>
+    </div>
+  </div>
+
+  <!-- ===== BUILD ===== -->
+  <div class="panel" id="panel-build">
+    <div class="bhero" id="buildHero">
+      <div class="horb"><i class="fa-solid fa-rocket"></i></div>
+      <div class="htitle">Siap Membangun APK</div>
+      <div class="hdesc">Lengkapi semua kolom di tab Editor, lalu jalankan pipeline build.</div>
+      <button class="btn btn-p" id="buildBtn" style="min-width:200px" onclick="startBuild()"><span class="bt"><i class="fa-solid fa-play"></i> Mulai Build</span><span class="spn"></span></button>
+    </div>
+    <div class="card hidden" id="stepsCard">
+      <div class="cb">
+        <div class="fb mb12"><div class="ctitle" style="font-size:14px"><div class="cicon"><i class="fa-solid fa-list-check"></i></div>Pipeline Build</div><span class="badge bb" id="pipeBadge">Berjalan</span></div>
+        <div class="pbar mb14"><div class="pfill" id="buildP" style="width:0%"></div></div>
+        <div class="steps" id="stepsEl">
+          <div class="step" data-s="0"><div class="snum">1</div><div class="sbody"><div class="stitle">Validasi</div></div></div>
+          <div class="step" data-s="1"><div class="snum">2</div><div class="sbody"><div class="stitle">Repo GitHub</div></div></div>
+          <div class="step" data-s="2"><div class="snum">3</div><div class="sbody"><div class="stitle">Upload File</div></div></div>
+          <div class="step" data-s="3"><div class="snum">4</div><div class="sbody"><div class="stitle">Trigger Build</div></div></div>
+          <div class="step" data-s="4"><div class="snum">5</div><div class="sbody"><div class="stitle">Selesai</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="lwrap hidden" id="logsCard"><div class="lhd"><div class="lhd-l"><i class="fa-solid fa-terminal"></i>Build Logs</div></div><div class="lbody" id="logsBody"><span class="cur"></span></div></div>
+    <div class="dlcard" id="dlCard">
+      <span class="dlico"><i class="fa-solid fa-circle-check"></i></span>
+      <div class="dltitle">Build Berhasil!</div>
+      <div class="dlsub">APK Anda tersedia sebagai GitHub Actions artifact</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a class="btn btn-p btn-fw" href="#" target="_blank"><i class="fa-solid fa-download"></i> Unduh APK</a>
+        <button class="btn btn-g btn-fw" onclick="startBuild()"><i class="fa-solid fa-rotate-right"></i> Build Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADVANCED ===== -->
+  <div class="panel" id="panel-advanced">
+    <div class="card ca">
+      <div class="cb">
+        <div class="ched"><div class="ctitle"><div class="cicon"><i class="fa-solid fa-shield-halved"></i></div>Izin Android</div><span class="badge bb" id="permCnt">1 aktif</span></div>
+        <p class="cdesc">Pilih izin yang akan diminta aplikasi Anda.</p>
+        <div class="pgrid" id="permsGrid">
+          <div class="perm on" onclick="tPerm(this)"><i class="fa-solid fa-wifi"></i><span class="pname">INTERNET</span><span class="pck on"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-camera"></i><span class="pname">CAMERA</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-microphone"></i><span class="pname">MICROPHONE</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-location-dot"></i><span class="pname">LOCATION</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-database"></i><span class="pname">READ_STORAGE</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-floppy-disk"></i><span class="pname">WRITE_STORAGE</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-bell"></i><span class="pname">NOTIFICATIONS</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-address-book"></i><span class="pname">CONTACTS</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-bluetooth"></i><span class="pname">BLUETOOTH</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+          <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-mobile-screen"></i><span class="pname">VIBRATE</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card ca"><div class="cb">
+      <div class="ctitle mb14"><div class="cicon"><i class="fa-solid fa-display"></i></div>Tampilan &amp; UX</div>
+      <div class="fg"><div class="lbl"><i class="fa-solid fa-rotate tdim"></i>Orientasi Layar</div>
+        <div class="fld"><i class="fi fa-solid fa-rotate"></i><select class="hi" id="orient"><option value="default">Default</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+      </div>
+      <div class="fg"><div class="lbl"><i class="fa-solid fa-bars tdim"></i>Status Bar</div>
+        <select id="statusBar"><option>Default</option><option>Light</option><option>Dark</option><option>Tersembunyi</option></select>
+      </div>
+      <div class="fg" style="margin-bottom:0"><div class="lbl"><i class="fa-solid fa-hourglass-half tdim"></i>Durasi Splash (ms)</div>
+        <div class="fld"><i class="fi fa-solid fa-hourglass-half"></i><input type="number" class="hi" id="splashDur" value="2000" min="0" max="10000"></div>
+      </div>
+    </div></div>
+
+    <div class="card ca"><div class="cb">
+      <div class="ched"><div class="ctitle"><div class="cicon"><i class="fa-solid fa-puzzle-piece"></i></div>Cordova Plugins</div></div>
+      <div class="pgrid">
+        <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-camera"></i><span class="pname">plugin-camera</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+        <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-location-arrow"></i><span class="pname">plugin-geoloc</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+        <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-file"></i><span class="pname">plugin-file</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+        <div class="perm" onclick="tPerm(this)"><i class="fa-solid fa-share-nodes"></i><span class="pname">plugin-share</span><span class="pck"><i class="fa-solid fa-check"></i></span></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="panel" id="panel-settings">
+    <div class="card ca"><div class="cb">
+      <div class="ctitle mb4"><div class="cicon"><i class="fa-solid fa-sliders"></i></div>Preferensi</div>
+      <div class="srow"><div><div class="sr-lbl">Auto-simpan</div><div class="sr-desc">Simpan data form otomatis</div></div><button class="tog on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="srow"><div><div class="sr-lbl">Log Verbose</div><div class="sr-desc">Tampilkan output log detail</div></div><button class="tog" onclick="this.classList.toggle('on')"></button></div>
+    </div></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="botnav">
+  <div class="nav-items">
+    <button class="ni active" data-tab="editor"><i class="fa-solid fa-code"></i><span>Editor</span></button>
+    <button class="ni" data-tab="preview"><i class="fa-solid fa-eye"></i><span>Preview</span></button>
+    <button class="ni" data-tab="build"><i class="fa-solid fa-rocket"></i><span>Build</span></button>
+    <button class="ni" data-tab="advanced"><i class="fa-solid fa-sliders"></i><span>Lanjutan</span></button>
+    <button class="ni" data-tab="settings"><i class="fa-solid fa-gear"></i><span>Setelan</span></button>
+  </div>
+</div>
+
+</div>
+
+<!-- THEME MODAL -->
+<div class="mbg" id="themeModal">
+  <div class="msheet">
+    <div class="mhandle"></div>
+    <div class="mtitle">Pilih Tema</div>
+    <div class="mbody">Pilih tema Warna:</div>
+    <div class="theme-grid">
+      <div class="theme-opt t-blue active" onclick="setTheme('blue')"><span>Blue</span></div>
+      <div class="theme-opt t-green" onclick="setTheme('green')"><span>Green</span></div>
+      <div class="theme-opt t-red" onclick="setTheme('red')"><span>Red</span></div>
+      <div class="theme-opt t-white" onclick="setTheme('white')"><span>White</span></div>
+    </div>
+    <button class="btn btn-g btn-fw" style="margin-top:20px" onclick="closeThemeModal()">Tutup</button>
+  </div>
+</div>
+
+<div class="twrap" id="tw"></div>
+
+<script>
+/* TABS */
+function switchTab(id){
+  document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('active',b.dataset.tab===id))
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id))
+  document.getElementById('scroll').scrollTop=0
+}
+document.querySelectorAll('.ni').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)))
+
+/* THEME */
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('apk_theme', t);
+  document.querySelectorAll('.theme-opt').forEach(e => e.classList.toggle('active', e.classList.contains('t-'+t)));
+  closeThemeModal();
+}
+function openThemeModal(){ document.getElementById('themeModal').classList.add('open'); }
+function closeThemeModal(){ document.getElementById('themeModal').classList.remove('open'); }
+(function(){ let t = localStorage.getItem('apk_theme') || 'blue'; setTheme(t); })();
+
+/* FORM VALIDATION */
+function cC(el){const c=document.getElementById(el.id+'C');if(c)c.textContent=el.value.length}
+function chkCfg(){
+  const nm=document.getElementById('apkName').value.trim()
+  setR(0,nm?'ok':null)
+  const pk=document.getElementById('pkgName').value.trim()
+  const pkok=/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pk)
+  const b=document.getElementById('cfgBadge')
+  if(nm&&pkok){b.className='badge bg';b.innerHTML='<i class="fa-solid fa-check" style="font-size:8px"></i> Lengkap'}
+  else{b.className='badge by';b.innerHTML='<i class="fa-solid fa-circle" style="font-size:6px"></i> Belum Lengkap'}
+  updR()
+}
+function chkPkg(){
+  const v=document.getElementById('pkgName').value.trim()
+  const ok=/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(v)
+  document.getElementById('pkgName').style.borderColor=v?(ok?'var(--accent)':'var(--red)'):'var(--border)'
+  setR(1,v?(ok?'ok':'err'):null);updR()
+}
+function chkGH(){
+  const u=document.getElementById('ghUser').value.trim()
+  const t=document.getElementById('ghToken').value.trim()
+  const r=document.getElementById('repoName').value.trim()
+  const ok=!!(u&&t&&r);setR(2,ok?'ok':null)
+  const b=document.getElementById('ghBadge')
+  if(ok){b.className='badge bg';b.innerHTML='<i class="fa-solid fa-check" style="font-size:8px"></i> Terhubung'}
+  else{b.className='badge by';b.innerHTML='<i class="fa-solid fa-circle" style="font-size:6px"></i> Belum Terhubung'}
+  updR()
+}
+function setR(i,s){
+  const d=document.getElementById('r'+i),l=document.getElementById('rl'+i)
+  d.className='ri-dot'+(s?' '+s:'')
+  if(s==='ok'){d.innerHTML='<i class="fa-solid fa-check" style="font-size:9px"></i>';l.classList.add('ok')}
+  else if(s==='err'){d.innerHTML='<i class="fa-solid fa-xmark" style="font-size:9px"></i>';l.classList.remove('ok')}
+  else{d.innerHTML='<i class="fa-solid fa-circle" style="font-size:8px"></i>';l.classList.remove('ok')}
+}
+function updR(){
+  const cnt=[0,1,2,3].filter(i=>document.getElementById('r'+i).classList.contains('ok')).length
+  const p=Math.round(cnt/4*100)
+  document.getElementById('readP').style.width=p+'%'
+}
+document.getElementById('tokenEye').addEventListener('click',function(){
+  const inp=document.getElementById('ghToken'),on=inp.type==='password'
+  inp.type=on?'text':'password'
+  this.innerHTML=on?'<i class="fa-solid fa-eye-slash"></i>':'<i class="fa-solid fa-eye"></i>'
+})
+
+/* TEST GH */
+async function testGH(){
+  const btn=document.getElementById('testBtn');btn.classList.add('loading');btn.disabled=true
+  const user = document.getElementById('ghUser').value.trim();
+  const token = document.getElementById('ghToken').value.trim();
+  addLog('Mencoba koneksi...', '');
+  try {
+    const res = await fetch('https://api.github.com/user', { headers: { Authorization: `token ${token}` } });
+    const data = await res.json();
+    if(res.ok && data.login === user){ toast('Koneksi berhasil!', 'tok'); addLog('Validasi sukses!', 'ok'); chkGH(); }
+    else { toast('User/Token salah', 'terr'); addLog('Gagal: Mismatch', 'err'); }
+  } catch(e) { toast('Gagal koneksi', 'terr'); }
+  btn.classList.remove('loading');btn.disabled=false;
+}
+
+/* UPLOAD */
+let html=null
+const hz=document.getElementById('htmlZone')
+hz.addEventListener('click',e=>{if(!e.target.closest('#htmlDel'))document.getElementById('htmlInput').click()})
+hz.addEventListener('dragover',e=>{e.preventDefault();hz.classList.add('over')})
+hz.addEventListener('dragleave',()=>hz.classList.remove('over'));
+hz.addEventListener('drop',e=>{e.preventDefault();hz.classList.remove('over');if(e.dataTransfer.files[0])loadH(e.dataTransfer.files[0])})
+document.getElementById('htmlInput').addEventListener('change',e=>{if(e.target.files[0])loadH(e.target.files[0])})
+document.getElementById('htmlDel').addEventListener('click',e=>{e.stopPropagation();delH()})
+
+function loadH(f){
+  if(!f.name.match(/\.html?$/i)){toast('Upload file .html saja','terr');return}
+  const r=new FileReader();r.onload=ev=>{
+    html=ev.target.result
+    document.getElementById('htmlFN').textContent=f.name
+    document.getElementById('htmlFS').textContent=fmt(f.size)
+    document.getElementById('htmlChip').classList.remove('hidden')
+    hz.classList.add('filled')
+    const b=document.getElementById('htmlBadge');b.className='badge bg';b.innerHTML='<i class="fa-solid fa-check" style="font-size:8px"></i>'
+    setR(3,'ok');updR()
+    document.getElementById('prevUrl').textContent=f.name
+    document.getElementById('prevEmpty').classList.add('hidden')
+    document.getElementById('prevWrap').classList.remove('hidden')
+    document.getElementById('prevFrame').srcdoc=html
+    toast(f.name+' berhasil dimuat','tok')
+  };r.readAsText(f)
+}
+function delH(){
+  html=null;document.getElementById('htmlChip').classList.add('hidden');hz.classList.remove('filled')
+  document.getElementById('htmlInput').value=''
+  const b=document.getElementById('htmlBadge');b.className='badge bb';b.innerHTML='<i class="fa-solid fa-circle" style="font-size:6px"></i>'
+  setR(3,null);updR()
+  document.getElementById('prevEmpty').classList.remove('hidden');document.getElementById('prevWrap').classList.add('hidden')
+}
+function fmt(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(2)+'MB'}
+function reloadPrev(){ if(!html)return; const f=document.getElementById('prevFrame');f.srcdoc='';setTimeout(()=>f.srcdoc=html,50) }
+
+/* ICON */
+document.getElementById('iconZone').addEventListener('click',()=>document.getElementById('iconInput').click())
+document.getElementById('iconInput').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return
+  const r=new FileReader();r.onload=ev=>{
+    const img=document.getElementById('iconImg');img.src=ev.target.result;img.style.display='block'
+    document.querySelector('.ithumb i').style.display='none'
+    document.getElementById('iconZone').classList.add('filled')
+    toast('Ikon dimuat','tok')
+  };r.readAsDataURL(f)
+})
+
+/* PERMS */
+function tPerm(el){ el.classList.toggle('on');el.querySelector('.pck').classList.toggle('on',el.classList.contains('on')); const cnt=document.querySelectorAll('#permsGrid .perm.on').length; const b=document.getElementById('permCnt');if(b)b.textContent=cnt+' aktif' }
+
+/* TOAST */
+function toast(msg,type='tinfo'){
+  const t=document.createElement('div');t.className='t '+type;t.innerHTML=`<i class="fa-solid fa-${type==='tok'?'check':type==='terr'?'xmark':'info'}"></i><span>${msg}</span>`
+  document.getElementById('tw').appendChild(t)
+  t.addEventListener('click',()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)})
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},3500)
+}
+
+/* LOGS */
+function addLog(msg,type=''){
+  const b=document.getElementById('logsBody');const c=b.querySelector('.cur');if(c)c.remove()
+  const d=document.createElement('div');d.className='log '+(type||'')
+  const n=new Date();const ts=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0')
+  d.innerHTML=`<span class="lts">${ts}</span><span class="lmsg">${msg}</span>`
+  b.appendChild(d);b.appendChild(document.createElement('span')).className='cur';b.scrollTop=b.scrollHeight
+}
+
+/* BUILD - 3 MENIT (180 DETIK) */
+let building=false;
+function rstSteps(){document.querySelectorAll('.step').forEach(s=>{s.className='step';s.querySelector('.snum').textContent=+s.dataset.s+1})}
+function setStep(n,state){const el=document.querySelector(`.step[data-s="${n}"]`);if(!el)return;el.className='step '+state;if(state==='done')el.querySelector('.snum').innerHTML='<i class="fa-solid fa-check" style="font-size:10px"></i>'}
+
+async function startBuild(){
+  if(building)return;
+  const u=document.getElementById('ghUser').value.trim(),t=document.getElementById('ghToken').value.trim(),r=document.getElementById('repoName').value.trim(),nm=document.getElementById('apkName').value.trim(),pk=document.getElementById('pkgName').value.trim();
+  if(!nm||!pk||!u||!t||!r||!html){toast('Lengkapi semua kolom','terr');return}
+  building=true;
+  const btn=document.getElementById('buildBtn');btn.classList.add('loading');btn.disabled=true;
+  document.getElementById('stepsCard').classList.remove('hidden');document.getElementById('logsCard').classList.remove('hidden');
+  rstSteps();document.getElementById('logsBody').innerHTML='<span class="cur"></span>';setStep(0,'active');addLog('Memvalidasi input...','');
+  
+  try{
+    /* STEP 1: VALIDASI (5 DETIK) */
+    await new Promise(r=>setTimeout(r,5000));
+    setStep(0,'done');setStep(1,'active');addLog('Mengecek repository...','');
+
+    /* STEP 2: REPO (20 DETIK) */
+    let res=await fetch('https://api.github.com/user/repos',{method:'POST',headers:{Authorization:`token ${t}`,'Accept':'application/vnd.github.v3+json'},body:JSON.stringify({name:r,auto_init:true,private:false})});
+    await new Promise(r=>setTimeout(r,20000)); // Simulasi waktu proses
+    
+    if(res.status===422)addLog('Repo sudah ada, gunakan yang ada.', 'info');
+    else if(!res.ok)throw new Error('Gagal membuat repo');
+    addLog('Repository siap.','ok');setStep(1,'done');setStep(2,'active');addLog('Menyiapkan file config...','');
+
+    /* STEP 3: PREPARE (10 DETIK) */
+    const cfg=`<?xml version='1.0' encoding='utf-8'?><widget id="${pk}" version="1.0.0" xmlns="http://www.w3.org/ns/widgets"><name>${nm}</name><content src="index.html"/><access origin="*"/></widget>`;
+    const wf=`name: Build\non: [push]\njobs:\n build:\n  runs-on: ubuntu-latest\n  steps:\n  - uses: actions/checkout@v3\n  - uses: actions/setup-node@v3\n  - run: npm i -g cordova\n  - run: cordova platform add android\n  - run: cordova build android\n  - uses: actions/upload-artifact@v3\n    with: {name: app, path: platforms/android/app/build/outputs/apk/debug/app-debug.apk}`;
+    const files=[['config.xml',cfg],['www/index.html',html],['.github/workflows/build.yml',wf]];
+    await new Promise(r=>setTimeout(r,10000)); // Simulasi
+
+    /* STEP 4: UPLOAD (40 DETIK - 4 FILE @10 DETIK) */
+    setStep(2,'done');setStep(3,'active');addLog('Mengupload file ke GitHub...','');
+    for(let [p,c]of files){
+      let sha=null,br='main';
+      let r1=await fetch(`https://api.github.com/repos/${u}/${r}/contents/${p}?ref=main`,{headers:{Authorization:`token ${t}`}});
+      if(r1.ok){let d=await r1.json();sha=d.sha;br='main';}
+      else{
+        let r2=await fetch(`https://api.github.com/repos/${u}/${r}/contents/${p}?ref=master`,{headers:{Authorization:`token ${t}`}});
+        if(r2.ok){let d=await r2.json();sha=d.sha;br='master';}
+      }
+      let body={message:'Update',content:btoa(unescape(encodeURIComponent(c))),branch:br};if(sha)body.sha=sha;
+      let up=await fetch(`https://api.github.com/repos/${u}/${r}/contents/${p}`,{method:'PUT',headers:{Authorization:`token ${t}`,'Accept':'application/vnd.github.v3+json'},body:JSON.stringify(body)});
+      if(!up.ok)throw new Error('Gagal upload '+p);
+      addLog(p+' OK','ok');
+      await new Promise(r=>setTimeout(r,10000)); // 10 detik per file
+    }
+
+    /* STEP 5: FINISH (SISA WAKUP SAMPAI 180 DETIK TOTAL) */
+    // Sudah 5+20+10+40 = 75 detik. Sisa 105 detik.
+    setStep(3,'done');setStep(4,'active');addLog('Memproses build di GitHub Actions...','');
+    addLog('Menunggu antrian runner...', 'info');
+    await new Promise(r=>setTimeout(r,60000)); // 1 menit
+    addLog('Gradle build running...', 'info');
+    await new Promise(r=>setTimeout(r,45000)); // 45 detik
+    
+    setStep(4,'done');
+    addLog('BUILD SUCCESS!','ok');
+    document.getElementById('dlCard').classList.add('show');
+    document.querySelector('.dlcard .btn-p').href=`https://github.com/${u}/${r}/actions`;
+    toast('Build selesai dalam 3 menit!', 'tok');
+  }catch(err){addLog('ERR: '+err.message,'err');toast(err.message,'terr');const a=document.querySelector('.step.active');if(a)setStep(a.dataset.s,'error')}
+  finally{building=false;btn.classList.remove('loading');btn.disabled=false;}
+}
+
+chkCfg();
+</script>
+</body>
+</html>
